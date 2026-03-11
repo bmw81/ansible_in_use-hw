@@ -1,0 +1,26 @@
+server {
+    listen       80;
+    server_name  _;  # Можно заменить на конкретный домен, например "{{ lighthouse_domain | default('lighthouse.local') }}"
+
+    # Корневая директория, куда склонирован Lighthouse
+    root {{ lighthouse_location_dir }};
+
+    # Главный индексный файл
+    index index.html;
+
+    # Логи (опционально, можно задать через переменные)
+    access_log  /var/log/nginx/lighthouse_access.log;
+    error_log   /var/log/nginx/lighthouse_error.log;
+
+    # Настройка для передачи параметров запроса (user, basic_user) к index.html
+    # Это важно, так как Lighthouse использует их в URL (например, /?user=default)
+    location / {
+        try_files $uri $uri/ /index.html$is_args$args;
+    }
+
+    # Запрет доступа к служебным файлам git (для безопасности)
+    location ^~ /.git {
+        deny all;
+        return 404;
+    }
+}

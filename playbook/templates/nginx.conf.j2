@@ -1,0 +1,30 @@
+user {{ nginx_user_name }};		# Пользователь, от которого работает Nginx
+worker_processes auto; 				# Автоматическое определение числа процессов
+pid /run/nginx.pid;
+
+events {
+    worker_connections 768; 	# Макс. кол-во одновременных соединений
+}
+
+http {
+    # Основные настройки
+    sendfile on;
+    tcp_nopush on;
+    tcp_nodelay on;
+    keepalive_timeout 65;
+    types_hash_max_size 2048;
+
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+
+    # Логи
+    access_log /var/log/nginx/access.log;
+    error_log /var/log/nginx/error.log;
+
+    # Сжатие
+    gzip on;
+
+    # Подключение сайтов
+    include /etc/nginx/conf.d/*.conf;
+    include /etc/nginx/sites-enabled/*;
+}
